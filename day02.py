@@ -30,4 +30,29 @@ def distance(prog):
 def test_distance(prog, dist):
     assert distance(prog) == dist
 
+
 print(f"Part 1: {distance(PROGRAM)}")
+
+
+def maximize_program(prog):
+    return "".join(sorted(prog, key="rvbgyo".index))
+
+
+def distance_best(prog):
+    return distance(maximize_program(prog))
+
+
+@pytest.mark.parametrize(
+    "prog, dist",
+    [
+        ("rybryb", 32),
+        ("vrvbvg", 33),
+        ("groovyyoyo", 55),
+        ("roygbvroygbvroygbv", 103),
+    ],
+)
+def test_distance_best(prog, dist):
+    assert distance_best(prog) == dist
+
+
+print(f"Part 2: {distance_best(PROGRAM)}")
