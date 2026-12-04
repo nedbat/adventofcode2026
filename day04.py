@@ -5,9 +5,11 @@ import pytest
 
 def min_instructions(barcode: str) -> int:
     for n in range(1, len(barcode)):
-        chunks = list(itertools.batched(barcode, n))
-        col_sets = [set(chars) - {"?"} for chars in itertools.zip_longest(*chunks, fillvalue="?")]
-        if all(len(cs) <= 1 for cs in col_sets):
+        for start in range(n):
+            col_set = set(barcode[start::n]) - {"?"}
+            if len(col_set) > 1:
+                break
+        else:
             return n
     return len(barcode)
 
