@@ -31,3 +31,6 @@ if __name__ == "__main__":
     the_input = [line.strip() for line in open("day04_input.txt")]
     total = sum(min_instructions(line) for line in the_input)
     print(f"Part 1: {total}")
+
+    total = min_instructions("".join(the_input))
+    print(f"Part 2: {total}")
