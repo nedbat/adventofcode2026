@@ -83,3 +83,28 @@ def test_part1():
 
 if __name__ == "__main__":
     print(f"Part 1: {part1(INPUT)}")
+
+
+def part2(buttons):
+    actions = parse(buttons)
+    displays = set()
+    to_try = ["0"]
+    while to_try:
+        disp = to_try.pop()
+        for act in actions:
+            new_disp = act(disp)
+            if len(new_disp) > 4:
+                continue
+            if new_disp in displays:
+                continue
+            displays.add(new_disp)
+            to_try.append(new_disp)
+    return sum(map(int, displays))
+
+
+def test_part2():
+    assert part2(TEST) == 35332647
+
+
+if __name__ == "__main__":
+    print(f"Part 2: {part2(INPUT)}")
