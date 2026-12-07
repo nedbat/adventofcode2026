@@ -1,3 +1,5 @@
+import collections
+
 TEST = """\
 A is at 10606,13707
 B is +17,-161 from A
@@ -38,9 +40,10 @@ def test_parse():
     ]
 
 
-def run_instructions(instructions):
+def find_item(instructions, item):
     locations = {}
-    while "SHOVEL" not in locations:
+    while True:
+        known = len(locations)
         for inst in instructions:
             match inst:
                 case ("at", loc, x, y):
@@ -54,13 +57,74 @@ def run_instructions(instructions):
                         o1x, o1y = locations[other1]
                         o2x, o2y = locations[other2]
                         locations[loc] = ((o1x + o2x) // 2, (o1y + o2y) // 2)
-    return locations["SHOVEL"]
+                case ("beyond", loc, other1, other2):
+                    if other1 in locations and other2 in locations:
+                        o1x, o1y = locations[other1]
+                        o2x, o2y = locations[other2]
+                        locations[loc] = (o2x + (o2x - o1x), o2y + (o2y - o1y))
+                case ("equal", equiv_class):
+                    for loc in equiv_class:
+                        if (good := locations.get(loc)) is not None:
+                            for loc in equiv_class:
+                                locations[loc] = good
+                            break
+        if len(locations) == known:
+            print(f"Stuck!")
+            for loc in sorted(locations):
+                print(f"{loc}:")
+                for inst in instructions:
+                    if loc in inst:
+                        print(f"   {inst}")
+                        for word in inst[1:]:
+                            if isinstance(word, str) and word not in locations:
+                                print(f"   *** {word}")
+                                for inst2 in instructions:
+                                    if word in inst2 and inst2 != inst:
+                                        print(f"      {inst2}")
+            raise Exception()
+    return locations[item]
 
 
 def test_run_instructions():
-    assert run_instructions(list(parse(TEST))) == (10185, 13797)
+    assert find_item(list(parse(TEST)), "SHOVEL") == (10185, 13797)
 
 
 if __name__ == "__main__":
-    parsed_input = list(parse(open("day07_input.txt")))
-    print(f"Part 1: {run_instructions(parsed_input)}")
+    parsed_input = parse(open("day07_input.txt"))
+    instructions = list(parsed_input)
+    print(f"Part 1: {find_item(instructions, 'SHOVEL')}")
+
+
+def inversions(instructions):
+    for inst in instructions:
+        match inst:
+            case ("at", loc, x, y):
+                pass
+            case ("from", loc, other, dx, dy):
+                yield ("from", other, loc, -dx, -dy)
+            case ("between", loc, other1, other2):
+                yield ("beyond", other1, other2, loc)
+                yield ("beyond", other2, other1, loc)
+
+
+def equivalences(instructions):
+    # Find equivalences
+    equivs = collections.defaultdict(set)
+    for inst in instructions:
+        match inst:
+            case ("at", loc, x, y):
+                pass
+            case ("from", loc, other, dx, dy):
+                equivs["from", other, dx, dy].add(loc)
+            case ("between", loc, other1, other2):
+                equivs["between", min(other1, other2), max(other1, other2)].add(loc)
+
+    for equiv_class in equivs.values():
+        yield ("equal", equiv_class)
+
+
+if __name__ == "__main__":
+    instructions = list(parsed_input)
+    instructions.extend(inversions(instructions))
+    instructions.extend(equivalences(instructions))
+    print(f"Part 2: {find_item(instructions, 'X')}")
