@@ -68,21 +68,31 @@ def find_item(instructions, item):
                             for loc in equiv_class:
                                 locations[loc] = good
                             break
+
+        print(f"Was {known}, now {len(locations)}")
         if len(locations) == known:
-            print(f"Stuck!")
-            for loc in sorted(locations):
-                print(f"{loc}:")
+            if item in locations:
+                return locations[item]
+            if 0:
+                print(f"Stuck!")
+                for loc in sorted(locations):
+                    print(f"{loc}:")
+                    for inst in instructions:
+                        if loc in inst:
+                            print(f"   {inst}")
+                            for word in inst[1:]:
+                                if isinstance(word, str) and word not in locations:
+                                    print(f"   *** {word}")
+                                    for inst2 in instructions:
+                                        if word in inst2 and inst2 != inst:
+                                            print(f"      {inst2}")
+
+                print("Equivalences")
                 for inst in instructions:
-                    if loc in inst:
-                        print(f"   {inst}")
-                        for word in inst[1:]:
-                            if isinstance(word, str) and word not in locations:
-                                print(f"   *** {word}")
-                                for inst2 in instructions:
-                                    if word in inst2 and inst2 != inst:
-                                        print(f"      {inst2}")
+                    if inst[0] == "equal":
+                        print(inst[1])
+
             raise Exception()
-    return locations[item]
 
 
 def test_run_instructions():
@@ -90,8 +100,7 @@ def test_run_instructions():
 
 
 if __name__ == "__main__":
-    parsed_input = parse(open("day07_input.txt"))
-    instructions = list(parsed_input)
+    instructions = list(parse(open("day07_input.txt")))
     print(f"Part 1: {find_item(instructions, 'SHOVEL')}")
 
 
@@ -118,13 +127,20 @@ def equivalences(instructions):
                 equivs["from", other, dx, dy].add(loc)
             case ("between", loc, other1, other2):
                 equivs["between", min(other1, other2), max(other1, other2)].add(loc)
+            case ("beyond", loc, other1, other2):
+                pass
+            case _:
+                print(f"Buh? {inst = }")
 
     for equiv_class in equivs.values():
         yield ("equal", equiv_class)
 
 
 if __name__ == "__main__":
-    instructions = list(parsed_input)
-    instructions.extend(inversions(instructions))
-    instructions.extend(equivalences(instructions))
+    print(f"Part 2: {len(instructions) = }")
+    instructions = [*instructions, *inversions(instructions)]
+    print(f"with inversions: {len(instructions) = }")
+    instructions = [*instructions, *equivalences(instructions)]
+    print(f"with equivalences: {len(instructions) = }")
+
     print(f"Part 2: {find_item(instructions, 'X')}")
